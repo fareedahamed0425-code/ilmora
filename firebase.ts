@@ -19,12 +19,12 @@ import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAPOmSU1_iH2mGB_f-vIem2g8TLNyrzaj8",
-  authDomain: "zenstudy-exam-stress-guide.firebaseapp.com",
-  projectId: "zenstudy-exam-stress-guide",
-  storageBucket: "zenstudy-exam-stress-guide.firebasestorage.app",
-  messagingSenderId: "352559001858",
-  appId: "1:352559001858:web:30fc3507f4a120623c921b",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
 // Initialize Firebase once

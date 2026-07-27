@@ -4,8 +4,60 @@ import { ChatMessage, UserProfile, Section } from '../types';
 import { getAiTutorResponse } from '../services/aiService';
 import { SymptomChecker } from './SymptomChecker';
 import { stressData } from '../constants';
-import { BarChart2, Brain, Zap, Search, Bandage, TrendingUp, Sparkles, MessageSquare, GraduationCap, User, Calendar, Trophy, AlertTriangle, CheckCircle, Flame, Target } from 'lucide-react';
+import { BarChart2, Brain, Zap, Search, Bandage, TrendingUp, Sparkles, MessageSquare, GraduationCap, User, Calendar, Trophy, AlertTriangle, CheckCircle, Flame, Target, Archive } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
+const markdownComponents: any = {
+  p: ({node, ...props}: any) => <p className="mb-2 last:mb-0" {...props} />,
+  strong: ({node, ...props}: any) => <strong className="font-bold text-slate-900 dark:text-white" {...props} />,
+  ul: ({node, ...props}: any) => <ul className="list-disc pl-5 mb-2 space-y-1" {...props} />,
+  ol: ({node, ...props}: any) => <ol className="list-decimal pl-5 mb-2 space-y-1" {...props} />,
+  li: ({node, ...props}: any) => <li className="" {...props} />,
+  a: ({node, ...props}: any) => <a className="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold" target="_blank" rel="noopener noreferrer" {...props} />,
+  h1: ({node, ...props}: any) => <h1 className="text-lg font-bold mb-2" {...props} />,
+  h2: ({node, ...props}: any) => <h2 className="text-base font-bold mb-2" {...props} />,
+  h3: ({node, ...props}: any) => <h3 className="text-sm font-bold mb-2" {...props} />,
+  code: ({node, inline, className, children, ...props}: any) => {
+    const match = /language-(\w+)/.exec(className || '')
+    return !inline ? (
+      <pre className="bg-slate-100 dark:bg-slate-800 rounded p-2 text-xs font-mono overflow-x-auto mb-2">
+        <code className={className} {...props}>
+          {children}
+        </code>
+      </pre>
+    ) : (
+      <code className="bg-slate-100 dark:bg-slate-800 rounded px-1.5 py-0.5 text-xs font-mono text-pink-600 dark:text-pink-400" {...props}>
+        {children}
+      </code>
+    )
+  }
+};
+
+const AnimatedText = ({ text, onComplete, onUpdate }: { text: string, onComplete?: () => void, onUpdate?: () => void }) => {
+  const [displayedText, setDisplayedText] = useState('');
+  
+  useEffect(() => {
+    let currentIndex = 0;
+    // Split by spaces but preserve them when joining, or split by a regex that preserves words
+    const words = text.split(/(\s+)/);
+    
+    const interval = setInterval(() => {
+      if (currentIndex < words.length) {
+        setDisplayedText(words.slice(0, currentIndex + 1).join(''));
+        if (onUpdate) onUpdate();
+        currentIndex++;
+      } else {
+        clearInterval(interval);
+        if (onComplete) onComplete();
+      }
+    }, 30);
+    
+    return () => clearInterval(interval);
+  }, [text, onUpdate, onComplete]);
+
+  return <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>{displayedText}</ReactMarkdown>;
+};
 interface AICoachProps {
   userProfile?: UserProfile;
   initialMessage?: string;
@@ -26,10 +78,29 @@ export const AICoach: React.FC<AICoachProps> = ({
   // Chat Coach State
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { id: '1', role: 'model', text: `Greetings, ${userProfile?.name}! I am the ILMORA Mentor, your AI Study Coach. \n\nI'm here to help you master your subjects, manage stress, and provide real-time information. How can I support you today?` }
+    { id: '1', role: 'model', text: `Greetings, ${userProfile?.name}! I am the ILMORA Mentor, your AI Study Coach. \n\nI'm here to help you master your subjects, manage stress, and provide real-time information. How can I support you today?`, isNew: false }
   ]);
   const [isLoading, setIsLoading] = useState(false);
+  const [savedMessageIds, setSavedMessageIds] = useState<Set<string>>(new Set());
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const handleSaveToNotes = (msg: ChatMessage) => {
+    const saved = localStorage.getItem('zen_saved_notes');
+    const savedNotes = saved ? JSON.parse(saved) : [];
+    
+    const newNote = {
+      id: Date.now().toString(),
+      title: 'AI Coach Insight',
+      original: msg.text,
+      simplified: msg.text,
+      date: new Date().toLocaleDateString()
+    };
+    
+    const updated = [newNote, ...savedNotes];
+    localStorage.setItem('zen_saved_notes', JSON.stringify(updated));
+    
+    setSavedMessageIds(prev => new Set(prev).add(msg.id));
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -50,6 +121,7 @@ export const AICoach: React.FC<AICoachProps> = ({
         id: (Date.now() + 1).toString(),
         role: 'model',
         text: response.text,
+        isNew: true
       };
       setMessages(prev => [...prev, botMsg]);
     } catch (error: any) {
@@ -686,9 +758,34 @@ export const AICoach: React.FC<AICoachProps> = ({
                         ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-br-sm border-transparent'
                         : 'bg-white dark:bg-surface-container text-slate-800 dark:text-slate-200 rounded-bl-sm border-slate-200 dark:border-outline-variant/10'}
                       `}>
-                      <div className="whitespace-pre-wrap font-medium">
-                        {msg.text}
+                      <div className="font-medium text-[13px] leading-relaxed">
+                        {msg.isNew ? (
+                          <AnimatedText 
+                            text={msg.text} 
+                            onUpdate={scrollToBottom}
+                            onComplete={() => {
+                              setMessages(prev => prev.map(m => m.id === msg.id ? { ...m, isNew: false } : m));
+                            }} 
+                          />
+                        ) : (
+                          <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                            {msg.text}
+                          </ReactMarkdown>
+                        )}
                       </div>
+                      
+                      {msg.role === 'model' && !msg.isNew && msg.id !== '1' && (
+                        <div className="mt-2.5 pt-2 border-t border-slate-200 dark:border-outline-variant/10 flex justify-start">
+                          <button
+                            onClick={() => handleSaveToNotes(msg)}
+                            disabled={savedMessageIds.has(msg.id)}
+                            className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors disabled:opacity-50 disabled:hover:text-slate-500"
+                          >
+                            <Archive size={12} />
+                            {savedMessageIds.has(msg.id) ? 'Saved to Archive' : 'Import to note archive'}
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

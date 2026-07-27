@@ -21,6 +21,7 @@ export interface ChatMessage {
   sources?: Source[];
   isError?: boolean;
   reasoning_details?: any;
+  isNew?: boolean;
 }
 
 export interface StudySession {

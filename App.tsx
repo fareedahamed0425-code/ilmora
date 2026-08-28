@@ -1270,8 +1270,8 @@ export const App: React.FC = () => {
               onClick={() => setIsEditingProfile(true)}
               title="Profile Settings"
             >
-              {currentUser.avatarUrl ? (
-                <img src={currentUser.avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+              {currentUser.avatar && (currentUser.avatar.startsWith('http') || currentUser.avatar.startsWith('data:')) ? (
+                <img src={currentUser.avatar} alt="Profile" className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full bg-surface-container flex items-center justify-center font-bold text-xs text-primary">{currentUser.name.charAt(0)}</div>
               )}

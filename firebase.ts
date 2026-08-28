@@ -1,4 +1,3 @@
-
 // Fix: Ensure initializeApp and other modular functions are correctly imported and exported.
 // We import from the standard 'firebase/app' and 'firebase/auth' but consolidate here to fix resolution errors.
 import { initializeApp, getApps, getApp } from "firebase/app";
@@ -15,8 +14,6 @@ import {
   getRedirectResult,
   sendPasswordResetEmail
 } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -40,9 +37,6 @@ googleProvider.setCustomParameters({ prompt: 'select_account' });
 appleProvider.addScope('email');
 appleProvider.addScope('name');
 
-export const db = getFirestore(app);
-export const storage = getStorage(app);
-
 // Re-export auth functions
 export {
   onAuthStateChanged,
@@ -55,4 +49,3 @@ export {
   getRedirectResult,
   sendPasswordResetEmail
 };
-

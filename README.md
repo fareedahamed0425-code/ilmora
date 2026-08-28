@@ -1,5 +1,14 @@
 # ILMORA 🧘‍♂️
 
+<p align="center">
+  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite-B73BFE?style=for-the-badge&logo=vite&logoColor=FFD62E" alt="Vite" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" alt="Firebase" />
+  <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
+</p>
+
 **ILMORA** is a psychology-aware academic assistant and productivity workspace designed to help students optimize their learning, manage exam stress, and build sustainable study habits.
 
 Unlike traditional planners, ILMORA actively adapts to your focus profile, tracks your study consistency, and provides personalized AI coaching to prevent burnout before it happens.
@@ -21,7 +30,8 @@ Unlike traditional planners, ILMORA actively adapts to your focus profile, track
 
 * **Frontend**: React 19, TypeScript, Vite
 * **Styling**: Tailwind CSS (with Glassmorphism and modern UI patterns)
-* **Backend / Auth**: Firebase Authentication & Local Storage for robust offline capabilities
+* **Backend / Database**: Supabase (Relational PostgreSQL)
+* **Authentication**: Firebase Authentication
 * **AI Integration**: Google Gemini API via `@google/genai`
 * **Data Visualization**: Recharts
 * **Markdown Rendering**: React Markdown & Remark GFM

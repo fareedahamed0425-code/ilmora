@@ -11,6 +11,16 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
+
+# Python backend
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
 
 # Editor directories and files
 .vscode/*
@@ -25,3 +35,9 @@ dist-ssr
 
 # Agent Memory
 memory.md
+
+# Secrets & Service Account Credentials
+*.pem
+*.key
+*service-account*.json
+*firebase-adminsdk*.json
